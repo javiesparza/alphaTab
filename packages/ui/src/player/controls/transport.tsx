@@ -15,6 +15,7 @@ import {
     IconVolume,
 } from '../icons';
 import { IconButton } from '../primitives/icon-button';
+import { SpeedMenu } from './speed-menu';
 import styles from './transport.module.scss';
 
 const SYNTH_ONLY = 'Needs the synthesizer';
@@ -67,6 +68,7 @@ export const Transport: React.FC = () => {
                     >
                         <IconRepeat size={14} aria-hidden="true" />
                     </IconButton>
+                    <SpeedMenu value={view.playbackSpeed} onChange={(speed) => controls?.setPlaybackSpeed(speed)} />
                     <IconButton
                         label={synthOnly ? `Count-in: ${synthOnly}` : 'Count-in'}
                         active={view.countIn}

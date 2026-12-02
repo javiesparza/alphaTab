@@ -219,7 +219,7 @@ sheets are global.
 
 | Demo | Path | What it exercises |
 | --- | --- | --- |
-| Control | [`demos/control/`](./demos/control/) | Full player: track panel with mute/solo/volume and visibility, transport with loop/count-in/metronome, all settings (layout, scroll mode, zoom, tempo, output device), exports (Guitar Pro, alphaTex, MIDI, WAV, print), drag-drop, backing-track waveform. |
+| Control | [`demos/control/`](./demos/control/) | Full player: track panel with mute/solo/volume and visibility, transport with loop/playback speed/count-in/metronome, all settings (layout, scroll mode, zoom, tempo, output device), exports (Guitar Pro, alphaTex, MIDI, WAV, print), drag-drop, backing-track waveform. |
 | Drum Recorder | [`demos/recorder/`](./demos/recorder/) | Programmatic score construction, dynamic system extension, tick-cache updates, MIDI extension/regeneration, `playedBeatChanged`. |
 | AlphaTex Editor | [`demos/alphatex-editor/`](./demos/alphatex-editor/) | Monaco with the alphaTex language server next to the live rendering; edits re-render with `reuseViewport`, dropped files are converted with `AlphaTexExporter`. |
 | YouTube Sync | [`demos/youtube-sync/`](./demos/youtube-sync/) | `EnabledExternalMedia` player mode driving alphaTab from a YouTube IFrame player. |

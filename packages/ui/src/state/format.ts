@@ -11,6 +11,11 @@ export function formatTime(ms: number): string {
     return `${mm}:${ss}`;
 }
 
+/** Formats a playback speed as a factor with at most two decimals, e.g. `0.75×`. */
+export function formatSpeed(speed: number): string {
+    return `${Number(speed.toFixed(2))}×`;
+}
+
 /** Formats a byte count as megabytes, with one decimal below 10 MB. */
 export function formatMegabytes(bytes: number): string {
     const mb = bytes / (1024 * 1024);
