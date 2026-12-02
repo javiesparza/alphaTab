@@ -58,8 +58,9 @@ Ordinary `npm run dev` does not register the import endpoint. The URL panel expl
 it, and existing file loading continues without the service. Import mode refuses a non-loopback
 binding; it is not intended for deployment to a public server.
 
-A desktop launcher must use this checkout and the `dev:imports` command. Merging this fork does
-not update a different checkout or change an existing launcher's command.
+The [desktop launcher](../../launcher/README.md) serves the Control demo in this mode on Windows,
+macOS and Linux. It installs the latest default branch on every start, so merged changes reach it
+without a reinstall.
 
 Confirm that you own or have permission to use a score before importing its HTTPS Songsterr tab
 URL. The local service reads public page metadata and every declared track from a fixed CDN
