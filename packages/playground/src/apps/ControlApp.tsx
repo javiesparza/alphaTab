@@ -3,6 +3,7 @@ import { ScoreLibraryPanel, useScoreLibrary } from '../library/ScoreLibraryPanel
 import { DemoPlayerView } from '../player/DemoPlayerView';
 import { playerSettings, singleSampleDocuments } from '../player/environment';
 import { DevGlobals } from '../player/mount';
+import { createScoreResume, useScoreResume } from '../resume/use-score-resume';
 import { SongsterrImportPanel, useSongsterrImport } from '../songsterr/SongsterrImportPanel';
 import { Paths } from '../util/Paths';
 
@@ -18,6 +19,9 @@ const DOCUMENTS = singleSampleDocuments(
     { tracks: [0] }
 );
 
+/** Reopens the score of the last visit and continues every score where it was left. */
+const RESUME = createScoreResume(DOCUMENTS);
+
 /** The full player: tracks, transport, settings, downloads and drag-drop loading. */
 export function ControlApp() {
     return (
@@ -29,7 +33,8 @@ export function ControlApp() {
 }
 
 function ControlView() {
-    const doc = useScoreDocument(DOCUMENTS);
+    const opened = useScoreDocument(RESUME.documents);
+    const doc = useScoreResume(opened, RESUME);
     const library = useScoreLibrary();
     const importer = useSongsterrImport(doc, library);
     return (

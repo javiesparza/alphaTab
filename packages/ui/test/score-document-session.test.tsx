@@ -91,3 +91,34 @@ describe('useScoreDocument session persistence', () => {
         page.unmount();
     });
 });
+
+describe('useScoreDocument initial tracks', () => {
+    beforeEach(() => sessionStorage.clear());
+    afterEach(() => vi.clearAllMocks());
+
+    it('opens files and samples with the requested tracks, all of them by default', async () => {
+        const page = await mountDocument();
+        await act(async () =>
+            page.current().openFile(new File([new Uint8Array([1, 2])], 'song.gp'), undefined, { tracks: [2, 0] })
+        );
+        expect(page.current().document?.initialTracks).toEqual([2, 0]);
+        expect(controls.loadSource).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'song.gp' }), {
+            tracks: [2, 0]
+        });
+
+        await act(async () => page.current().openFile(new File([new Uint8Array([3])], 'other.gp')));
+        expect(controls.loadSource).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'other.gp' }), {
+            tracks: 'all'
+        });
+
+        const sample = { id: 'solo', fileName: 'solo.gp', color: 'red', source: { url: '/solo.gp' } };
+        await act(async () => page.current().openSample(sample, { tracks: [1] }));
+        expect(controls.loadSource).toHaveBeenLastCalledWith({ url: '/solo.gp' }, { tracks: [1] });
+
+        await act(async () =>
+            page.current().openFile(new File(['3.3.4'], 'lick.alphatex'), undefined, { tracks: [0] })
+        );
+        expect(controls.loadTex).toHaveBeenLastCalledWith('3.3.4', expect.objectContaining({ tracks: [0] }));
+        page.unmount();
+    });
+});

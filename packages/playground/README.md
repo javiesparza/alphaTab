@@ -128,8 +128,27 @@ Run the focused checks from the monorepo root:
 
 ```bash
 npm run typecheck --workspace=packages/playground --workspace=packages/ui
-npm run test --workspace=packages/playground --workspace=packages/ui -- songsterr score-library store.test.ts score-document-session.test.tsx
+npm run test --workspace=packages/playground --workspace=packages/ui -- songsterr score-library score-resume store.test.ts score-document-session.test.tsx
 ```
+
+### Continue where you left off
+
+The Control demo reopens the score that was open on the last visit, with the tracks it showed and
+its playback position, scrolled into view and paused. Every score keeps its own tracks and position:
+open another score and come back, and it continues where you left it. Scores are told apart by file
+name, so a file opened from the folder, the file picker or a drop shares its progress. Samples and
+URL imports kept in memory are told apart by their id.
+
+The position is written while playing (at most once a second), on pause, stop and seek, and when
+the page is hidden or closed. Stop returns to the start, so a stopped score starts over next time.
+Loading another score stops playback; that stop does not count as the position of the score you
+left. Changing a setting that regenerates the MIDI still starts the score over, as before.
+
+The open document is copied into the browser's IndexedDB (`alphatab-control-resume`), so it reopens
+on startup without folder permission. Open the score from the folder again to load a version you
+changed outside the app. Tracks and positions of the 200 most recently used scores live in
+`localStorage` (`alphatab.playground.control.progress.v1`). Both belong to the browser origin,
+including its port: keep a launcher on a fixed address. Nothing is sent to the local server.
 
 ## Architecture at a glance
 
@@ -141,6 +160,7 @@ src/apps/<Feature>App.tsx          a <PlayerProvider> with the demo's settings a
 src/player/mount.tsx               mountDemo: React root, UiEnvironment, NavMenu; DevGlobals (window.api)
 src/player/environment.ts          the UiEnvironment of the demos, player settings, single-sample documents
 src/player/DemoPlayerView.tsx      the shared <PlayerView>: header, track and settings panels, waveform, drops
+src/resume/                        Control demo: reopens the last score, per-score tracks and playback position
 src/components/recorder/           Drum Recorder: score extension logic, pads, rhythm grid
 src/components/youtube-sync/       YouTube Sync: the external-media handler and the video
 src/components/NavMenu.ts          demo navigation (vanilla, on every page)
@@ -174,6 +194,11 @@ Components below it read state through `usePlayerSelector`/`usePlayerState`, act
   on the local server. `src/library/` handles folder selection, permissions, remembered handles and
   verified new-file saves. File reads share the same cancellable `useScoreDocument.openFile` path as
   the original picker and drops.
+- **Resume**: `createScoreResume` wraps the Control demo's document adapter so `useScoreDocument`
+  opens the last document (kept in IndexedDB) instead of the sample. `useScoreResume` wraps the
+  document state so files and samples open with their saved tracks, and attaches a
+  `ScoreProgressTracker` to the API: it records rendered tracks and positions per document key and
+  seeks back once the score's MIDI is loaded.
 - **Layout**: `DemoPlayerView` renders the `PlayerView` composite with a header (file, panel
   toggles, open, export menu), the track panel, the settings panel (every alphaTab setting, persisted
   per demo in `localStorage`), the rendering indicator and the backing-track waveform. Demos add an
@@ -219,7 +244,7 @@ sheets are global.
 
 | Demo | Path | What it exercises |
 | --- | --- | --- |
-| Control | [`demos/control/`](./demos/control/) | Full player: track panel with mute/solo/volume and visibility, transport with loop/playback speed/count-in/metronome, all settings (layout, scroll mode, zoom, tempo, output device), exports (Guitar Pro, alphaTex, MIDI, WAV, print), drag-drop, backing-track waveform. |
+| Control | [`demos/control/`](./demos/control/) | Full player: track panel with mute/solo/volume and visibility, transport with loop/playback speed/count-in/metronome, all settings (layout, scroll mode, zoom, tempo, output device), exports (Guitar Pro, alphaTex, MIDI, WAV, print), drag-drop, backing-track waveform; reopens the last score and continues each score where it was left. |
 | Drum Recorder | [`demos/recorder/`](./demos/recorder/) | Programmatic score construction, dynamic system extension, tick-cache updates, MIDI extension/regeneration, `playedBeatChanged`. |
 | AlphaTex Editor | [`demos/alphatex-editor/`](./demos/alphatex-editor/) | Monaco with the alphaTex language server next to the live rendering; edits re-render with `reuseViewport`, dropped files are converted with `AlphaTexExporter`. |
 | YouTube Sync | [`demos/youtube-sync/`](./demos/youtube-sync/) | `EnabledExternalMedia` player mode driving alphaTab from a YouTube IFrame player. |
@@ -259,5 +284,8 @@ from the published package name in a single demo.
   (e.g. the language server's) and reloads after optimizing them.
 - **Settings look stuck after experimenting** — the settings panel persists its overrides per demo
   in `localStorage`; use "Reset all" in the panel.
+- **The Control demo starts with an older copy of a score** — it reopens the copy kept from the last
+  visit; open the score from the folder again. Clearing the site data of the player's address forgets
+  the last score and every saved position.
 - **Two React copies / invalid hook call** — `resolve.dedupe` in [`vite.config.ts`](./vite.config.ts)
   keeps the ui and react sources on the playground's React; keep it when changing the config.
