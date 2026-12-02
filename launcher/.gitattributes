@@ -1,0 +1,4 @@
+# The macOS and Linux files keep LF line endings, also in checkouts on Windows.
+*.sh text eol=lf
+*.applescript text eol=lf
+*.cmd text eol=crlf
