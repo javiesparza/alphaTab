@@ -18,7 +18,7 @@ export {
     type MediaElementLikeEvent
 } from './state/external-media';
 export { attachFileDrop, type FileDropHandlers } from './state/file-drop';
-export { formatMegabytes, formatPercent, formatTime } from './state/format';
+export { formatMegabytes, formatPercent, formatSpeed, formatTime } from './state/format';
 export { type AudioPeaks, buildPeaks, decodeAudioPeaks, PEAK_BUCKET, peaksForWidth } from './state/peaks';
 export * from './state/playback';
 export { formatCapo, formatKey, formatTuning, TRACK_COLORS, trackColor } from './state/score-info';
@@ -59,6 +59,7 @@ export { Scrubber, type ScrubberProps } from './player/controls/scrubber';
 export { SelectionHandles } from './player/controls/selection-handles';
 export { SettingsFlyout, type SettingsFlyoutHandlers, type SettingsFlyoutState } from './player/controls/settings-flyout';
 export { SourceSwitch } from './player/controls/source-switch';
+export { SpeedMenu, type SpeedMenuProps } from './player/controls/speed-menu';
 export { TrackPanel } from './player/controls/track-panel';
 export { Transport } from './player/controls/transport';
 export { BackingTrackWaveform } from './player/controls/waveform';
@@ -83,7 +84,7 @@ export {
 export { Dialog } from './player/primitives/dialog';
 export { FlyoutGroup, FlyoutRow, Slider, Toggle } from './player/primitives/flyout-controls';
 export { IconButton } from './player/primitives/icon-button';
-export { Menu, MenuItem, MenuLabel } from './player/primitives/menu';
+export { Menu, MenuChoice, MenuItem, MenuLabel } from './player/primitives/menu';
 export { Panel } from './player/primitives/panel';
 export { ResizeHandle } from './player/primitives/resize-handle';
 export { Segmented } from './player/primitives/segmented';

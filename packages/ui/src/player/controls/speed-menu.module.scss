@@ -1,0 +1,8 @@
+.value {
+  // As wide as `0.75×`, so the buttons next to it keep their place when the speed changes.
+  min-width: 5ch;
+  font-family: var(--at-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
