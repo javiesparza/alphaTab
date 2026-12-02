@@ -103,6 +103,7 @@ export { AlphaTexEditor, type AlphaTexEditorHandle, type AlphaTexEditorProps } f
 export { describeScore, formatDiagnostic, RenderStatus, type RenderStatusProps } from './editor/render-status';
 export { TexEditorPane } from './editor/TexEditorPane';
 export {
+    type OpenDocumentOptions,
     type ScoreDocument,
     type ScoreDocumentAdapter,
     type ScoreDocumentState,

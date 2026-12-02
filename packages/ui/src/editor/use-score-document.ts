@@ -24,6 +24,12 @@ export type ScoreLinkTarget =
     | { url: string; tracks?: TrackSelection }
     | { tex: string; tracks?: TrackSelection };
 
+/** How {@link ScoreDocumentState.openFile} and {@link ScoreDocumentState.openSample} open a document. */
+export interface OpenDocumentOptions {
+    /** Rendered tracks on open; all of them by default. Indexes the score does not have are dropped. */
+    tracks?: TrackSelection;
+}
+
 /** What {@link useScoreDocument} needs from its host: the samples and, optionally, page links. */
 export interface ScoreDocumentAdapter {
     findSample(id: string): ScoreSample | undefined;
@@ -75,8 +81,8 @@ export interface ScoreDocumentState {
     /** Result of the last alphaTex parse; `null` before the first one and for binary documents. */
     texResult: (TexLoadResult & { text: string }) | null;
     loadError: string | null;
-    openSample: (sample: ScoreSample) => void;
-    openFile: (file: File, signal?: AbortSignal) => Promise<void>;
+    openSample: (sample: ScoreSample, options?: OpenDocumentOptions) => void;
+    openFile: (file: File, signal?: AbortSignal, options?: OpenDocumentOptions) => Promise<void>;
     /** Opens `text` as a new alphaTex document, e.g. a converted file. */
     openTex: (fileName: string, text: string) => void;
     /** Imports the open document again, e.g. after changing importer settings; keeps the track selection. */
@@ -276,12 +282,16 @@ export function useScoreDocument(adapter: ScoreDocumentAdapter): ScoreDocumentSt
         return () => clearTimeout(timer);
     }, [controls, document, text]);
 
-    const openSample = useCallback((sample: ScoreSample) => open(documentForSample(sample, 'all')), [open]);
+    const openSample = useCallback(
+        (sample: ScoreSample, options?: OpenDocumentOptions) => open(documentForSample(sample, options?.tracks ?? 'all')),
+        [open],
+    );
 
     const openFile = useCallback(
-        async (file: File, signal?: AbortSignal) => {
+        async (file: File, signal?: AbortSignal, options?: OpenDocumentOptions) => {
             signal?.throwIfAborted();
-            const base = { id: nextDocumentId++, fileName: file.name, color: 'var(--at-track-green)', initialTracks: 'all' as const };
+            const initialTracks: TrackSelection = options?.tracks ?? 'all';
+            const base = { id: nextDocumentId++, fileName: file.name, color: 'var(--at-track-green)', initialTracks };
             if (TEX_EXTENSIONS.test(file.name)) {
                 const originalText = await file.text();
                 signal?.throwIfAborted();

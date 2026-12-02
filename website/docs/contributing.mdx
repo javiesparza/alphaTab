@@ -144,6 +144,24 @@ Ordinary `npm run dev` keeps local file loading but does not enable the URL-impo
 A launcher must start this checkout with `dev:imports`; merging the fork does not update
 another checkout or change its launch command.
 
+### Continue where you left off {#control-resume}
+
+The Control demo reopens the score you had open, with the tracks you showed and the playback
+position you left. Each score keeps its own tracks and position, so a score you return to later
+continues where you left it.
+
+Scores are recognized by file name. A score opened from the folder, with **Open File** or by
+drag-and-drop continues from the same place. The position is saved while you play, when you pause
+or seek, and when you leave the page. A reopened score places the cursor at the saved position and
+scrolls it into view; playback stays paused. Press stop to start the score from the beginning
+next time.
+
+The browser keeps a copy of the open score in its own storage, so the score reopens without folder
+access. The copy never leaves the browser. To load a version you changed outside alphaTab, open
+the score from the folder again. Progress belongs to the browser origin, including its port: a
+launcher that always uses the same address keeps your progress. The 200 most recently used scores
+keep theirs.
+
 ### Platform-specific commands
 
 The web build is the default. To build or test the other platforms, use the per-platform scripts.
